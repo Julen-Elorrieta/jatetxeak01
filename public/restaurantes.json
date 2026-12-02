@@ -1,4 +1,4 @@
-[ {
+{ "locations": [ {
   "documentName" : "Agorregi",
   "documentDescription" : "El restaurante Agorregi, ubicado en el barrio de Igara de San Sebastián, ofrece un servici...",
   "templateType" : "Restauración",
@@ -39871,3 +39871,4 @@
   "dataXML" : "https://turismoa.euskadi.eus/contenidos/b_restauracion/0000222254_b1_rec_turismo/es_222254/data/222254_openData.xml",
   "metadataXML" : "https://turismoa.euskadi.eus/contenidos/b_restauracion/0000222254_b1_rec_turismo/r01Index/0000222254_b1_rec_turismo-idxContent.xml"
 } ]
+}
