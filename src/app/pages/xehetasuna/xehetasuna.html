@@ -1,0 +1,80 @@
+<nav class="navbar navbar-dark bg-dark shadow-sm mb-4">
+  <div class="container">
+    <a routerLink="/" class="navbar-brand d-flex align-items-center gap-2 fw-bold">
+      <span class="fs-4">🍽️</span>
+      <span>Euskadiko Jatetxeak</span>
+    </a>
+    <a routerLink="/" class="btn btn-outline-light btn-sm">
+      ← Zerrendara itzuli
+    </a>
+  </div>
+</nav>
+
+<div class="container my-4">
+  @if (kargatzen()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Kargatzen...</span>
+      </div>
+      <p class="mt-2 text-muted">Jatetxearen datuak kargatzen...</p>
+    </div>
+  } @else if (errorea() || !jatetxea()) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+      <span>Ezin izan da jatetxearen informazioa aurkitu.</span>
+      <a routerLink="/" class="btn btn-sm btn-danger">Hasierara joan</a>
+    </div>
+  } @else {
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h1 class="h3 mb-0">{{ jatetxea()!.documentName || '-' }}</h1>
+        @if (jatetxea()!.restorationType) {
+          <span class="badge bg-light text-primary fs-6">
+            {{ jatetxea()!.restorationType }}
+          </span>
+        }
+      </div>
+
+      <div class="card-body p-4">
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <h5 class="text-secondary border-bottom pb-2 mb-3">Deskribapena</h5>
+            <p class="card-text lh-lg">
+              {{ jatetxea()!.documentDescription || 'Ez dago deskribapenik eskuragarri.' }}
+            </p>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="card bg-light border-0 h-100">
+              <div class="card-body">
+                <h5 class="text-secondary border-bottom pb-2 mb-3">Informazio praktikoa</h5>
+
+                <ul class="list-group list-group-flush bg-transparent">
+                  <li class="list-group-item bg-transparent px-0">
+                    <small class="text-muted d-block">Herria</small>
+                    <span class="fw-semibold">
+                      {{ jatetxea()!.municipality || jatetxea()!.locality || '-' }}
+                    </span>
+                  </li>
+
+                  <li class="list-group-item bg-transparent px-0">
+                    <small class="text-muted d-block">Helbidea</small>
+                    <span class="fw-semibold">
+                      {{ jatetxea()!.address || 'Helbiderik ez dago zehaztuta' }}
+                    </span>
+                  </li>
+
+                  <li class="list-group-item bg-transparent px-0">
+                    <small class="text-muted d-block">Telefonoa</small>
+                    <span class="fw-semibold">
+                      {{ jatetxea()!.phone || 'Telefonorik ez' }}
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

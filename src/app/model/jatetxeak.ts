@@ -1,4 +1,5 @@
 export interface OstalaritzaEstablezimendua {
+    id?: string;
     documentName: string;
     documentDescription: string;
     templateType: string;

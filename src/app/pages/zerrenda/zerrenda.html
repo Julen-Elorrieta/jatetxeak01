@@ -32,7 +32,7 @@
                     <td>{{ jatetxea.municipality || jatetxea.locality || '-' }}</td>
                     <td>{{ jatetxea.territory || '-' }}</td>
                     <td class="text-end">
-                        <a [routerLink]="['/jatetxeak', lortuId(jatetxea)]"
+                        <a [routerLink]="['/xehetasuna', jatetxea.id]"
                             class="btn btn-sm btn-outline-primary">
                             Xehetasunak
                         </a>
