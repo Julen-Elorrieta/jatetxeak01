@@ -1,31 +1,39 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, OnInit, effect } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgxPaginationModule } from 'ngx-pagination';
 import { Jatetxeak } from '../../services/jatetxeak.service';
-import { OstalaritzaEstablezimendua } from '../../model/jatetxeak';
 
 @Component({
   selector: 'app-jatetxeak-zerrenda',
   standalone: true,
-  imports: [RouterLink],
-  templateUrl: './zerrenda.html'
+  imports: [RouterLink, NgxPaginationModule],
+  templateUrl: './zerrenda.html',
 })
+
 export class Zerrenda implements OnInit {
+
+  constructor() {
+        effect(() => {
+      this.herriaIragazkia();
+      this.unekoOrria.set(1);
+    });
+  }
+
   private jatetxeakService = inject(Jatetxeak);
 
-  jatetxeGuztiak = signal<OstalaritzaEstablezimendua[]>([]);
-
-  herriaBilaketa = signal<string>('');
+  jatetxeak = signal<any[]>([]);
+  herriaIragazkia = signal<string>('');
+  
+  unekoOrria = signal<number>(1);
+  elementuakOrriko = 10;
 
   iragazitakoJatetxeak = computed(() => {
-    const bilaketa = this.herriaBilaketa().trim().toLowerCase();
-    const zerrenda = this.jatetxeGuztiak();
-
+    const bilaketa = this.herriaIragazkia().toLowerCase().trim();
     if (!bilaketa) {
-      return zerrenda;
+      return this.jatetxeak();
     }
-
-    return zerrenda.filter((jatetxea) => {
-      const herria = (jatetxea.municipality || jatetxea.locality || '').toLowerCase();
+    return this.jatetxeak().filter((j) => {
+      const herria = (j.municipality || j.locality || '').toLowerCase();
       return herria.includes(bilaketa);
     });
   });
@@ -33,20 +41,14 @@ export class Zerrenda implements OnInit {
   ikustenDirenKopurua = computed(() => this.iragazitakoJatetxeak().length);
 
   ngOnInit(): void {
-    this.jatetxeakService.guztiak().subscribe((datuak) => {
-      this.jatetxeGuztiak.set(datuak);
+    this.jatetxeakService.guztiak().subscribe({
+      next: (datuak) => this.jatetxeak.set(datuak),
+      error: (err) => console.error('Errorea datuak kargatzean:', err)
     });
   }
 
-  eguneratuBilaketa(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.herriaBilaketa.set(input.value);
+  iragazkiaAldatu(balioa: string): void {
+    this.herriaIragazkia.set(balioa);
+    this.unekoOrria.set(1);
   }
-
-lortuId(jatetxea: OstalaritzaEstablezimendua): string {
-  const zatiak = jatetxea.physicalUrl.split('/');
-  const kodea = zatiak[zatiak.length - 2]; 
-  return kodea.replace('es_', '');
-}
-
 }
