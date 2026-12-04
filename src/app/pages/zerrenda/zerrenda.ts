@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NgxPaginationModule } from 'ngx-pagination';
 import { Jatetxeak } from '../../services/jatetxeak.service';
 
@@ -11,6 +11,7 @@ import { Jatetxeak } from '../../services/jatetxeak.service';
 })
 export class Zerrenda implements OnInit {
   private jatetxeakService = inject(Jatetxeak);
+  private router = inject(Router);
 
   jatetxeak = signal<any[]>([]);
 
@@ -99,5 +100,22 @@ export class Zerrenda implements OnInit {
   herriaAldatu(balioa: string): void {
     this.herriaIragazkia.set(balioa);
     this.unekoOrria.set(1);
+  }
+
+  ausazkoJatetxea(): void {
+    const lurraldea = this.lurraldeaIragazkia().toLowerCase();
+
+    const hautagaiak = lurraldea
+      ? this.jatetxeak().filter((j) =>
+          (j.territory || '').toLowerCase().includes(lurraldea)
+        )
+      : this.jatetxeak();
+
+    if (hautagaiak.length === 0) return;
+
+    const ausazkoIndizea = Math.floor(Math.random() * hautagaiak.length);
+    const aukeratua = hautagaiak[ausazkoIndizea];
+
+    this.router.navigate(['/xehetasuna', aukeratua.id]);
   }
 }
