@@ -82,6 +82,16 @@
                     </button>
                   </div>
                 }
+
+                          @if (jatetxea()!.latwgs84 && jatetxea()!.lonwgs84) {
+            <button
+              type="button"
+              class="btn btn-outline-success"
+              (click)="irekiMapa(jatetxea()!.latwgs84, jatetxea()!.lonwgs84)"
+            >
+               Ikusi Google Maps-en
+            </button>
+          }
               </div>
             </div>
           </div>

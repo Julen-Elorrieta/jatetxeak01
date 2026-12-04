@@ -46,4 +46,11 @@ export class Xehetasuna implements OnInit {
   window.open(urlOsoa, '_blank', 'noopener,noreferrer');
 }
 
+irekiMapa(lat: string | undefined, lon: string | undefined): void {
+  if (!lat?.trim() || !lon?.trim()) return;
+  const url = `https://google.com{lat.trim()},${lon.trim()}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+
 }
