@@ -38,4 +38,12 @@ export class Xehetasuna implements OnInit {
     
   }
   
+  irekiWebgunea(url: string | undefined): void {
+  if (!url || !url.trim()) return;
+  const urlOsoa = url.startsWith('http://') || url.startsWith('https://')
+    ? url
+    : `https://${url}`;
+  window.open(urlOsoa, '_blank', 'noopener,noreferrer');
+}
+
 }

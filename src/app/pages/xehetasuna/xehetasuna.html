@@ -70,6 +70,18 @@
                     </span>
                   </li>
                 </ul>
+
+                @if (jatetxea()!.web) {
+                  <div class="mt-3 pt-2 border-top">
+                    <button
+                      type="button"
+                      class="btn btn-primary w-100"
+                      (click)="irekiWebgunea(jatetxea()!.web)"
+                    >
+                       Webgunea bisitatu
+                    </button>
+                  </div>
+                }
               </div>
             </div>
           </div>
