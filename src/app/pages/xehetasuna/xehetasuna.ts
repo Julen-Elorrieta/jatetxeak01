@@ -35,5 +35,7 @@ export class Xehetasuna implements OnInit {
       this.errorea.set(true);
       this.kargatzen.set(false);
     }
+    
   }
+  
 }

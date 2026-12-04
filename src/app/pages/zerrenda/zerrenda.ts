@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, OnInit, effect } from '@angular/core';
+import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgxPaginationModule } from 'ngx-pagination';
 import { Jatetxeak } from '../../services/jatetxeak.service';
@@ -9,32 +9,75 @@ import { Jatetxeak } from '../../services/jatetxeak.service';
   imports: [RouterLink, NgxPaginationModule],
   templateUrl: './zerrenda.html',
 })
-
 export class Zerrenda implements OnInit {
-
-  constructor() {
-        effect(() => {
-      this.herriaIragazkia();
-      this.unekoOrria.set(1);
-    });
-  }
-
   private jatetxeakService = inject(Jatetxeak);
 
   jatetxeak = signal<any[]>([]);
+
+  lurraldeaIragazkia = signal<string>('');
   herriaIragazkia = signal<string>('');
   
   unekoOrria = signal<number>(1);
   elementuakOrriko = 10;
 
-  iragazitakoJatetxeak = computed(() => {
-    const bilaketa = this.herriaIragazkia().toLowerCase().trim();
-    if (!bilaketa) {
-      return this.jatetxeak();
+  private normalizatuLurraldea(raw: string | undefined): string {
+    if (!raw) return '';
+    const garbia = raw.trim().toLowerCase();
+    if (garbia.includes('bizkaia')) return 'Bizkaia';
+    if (garbia.includes('gipuzkoa')) return 'Gipuzkoa';
+    if (garbia.includes('araba') || garbia.includes('álava')) return 'Araba/Álava';
+    return raw.trim();
+  }
+
+  private normalizatuHerria(raw: string | undefined): string {
+    if (!raw) return '';
+    const garbia = raw.trim().toLowerCase();
+    return garbia.charAt(0).toUpperCase() + garbia.slice(1);
+  }
+
+  lurraldeak = computed(() => {
+    const multzoa = new Set<string>();
+    for (const j of this.jatetxeak()) {
+      const lurraldea = this.normalizatuLurraldea(j.territory);
+      if (lurraldea) {
+        multzoa.add(lurraldea);
+      }
     }
+    return Array.from(multzoa).sort((a, b) => a.localeCompare(b));
+  });
+
+  herriak = computed(() => {
+    const lurraldea = this.lurraldeaIragazkia().toLowerCase();
+    const multzoa = new Set<string>();
+
+    for (const j of this.jatetxeak()) {
+      const jLurraldea = (j.territory || '').toLowerCase();
+      if (lurraldea && !jLurraldea.includes(lurraldea)) {
+        continue;
+      }
+
+      const rawHerria = j.municipality || j.locality;
+      const herria = this.normalizatuHerria(rawHerria);
+      if (herria) {
+        multzoa.add(herria);
+      }
+    }
+
+    return Array.from(multzoa).sort((a, b) => a.localeCompare(b));
+  });
+
+  iragazitakoJatetxeak = computed(() => {
+    const lurraldea = this.lurraldeaIragazkia().toLowerCase();
+    const herria = this.herriaIragazkia().toLowerCase();
+
     return this.jatetxeak().filter((j) => {
-      const herria = (j.municipality || j.locality || '').toLowerCase();
-      return herria.includes(bilaketa);
+      const jLurraldea = (j.territory || '').toLowerCase();
+      const jHerria = (j.municipality || j.locality || '').toLowerCase();
+
+      const lurraldeaBat = !lurraldea || jLurraldea.includes(lurraldea);
+      const herriaBat = !herria || jHerria.includes(herria);
+
+      return lurraldeaBat && herriaBat;
     });
   });
 
@@ -47,7 +90,13 @@ export class Zerrenda implements OnInit {
     });
   }
 
-  iragazkiaAldatu(balioa: string): void {
+  lurraldeaAldatu(balioa: string): void {
+    this.lurraldeaIragazkia.set(balioa);
+    this.herriaIragazkia.set('');
+    this.unekoOrria.set(1);
+  }
+
+  herriaAldatu(balioa: string): void {
     this.herriaIragazkia.set(balioa);
     this.unekoOrria.set(1);
   }
